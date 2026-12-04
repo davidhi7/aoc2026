@@ -1,3 +1,5 @@
+#include "input.hpp"
+
 #include <fstream>
 #include <iostream>
 #include <limits>
@@ -6,12 +8,7 @@
 #include <utility>
 
 int main(int argc, char *argv[]) {
-  if (argc < 2) {
-    std::cerr << "Expected one argument: input file path" << std::endl;
-    return 1;
-  }
-  std::ifstream file;
-  file.open(argv[1]);
+  std::ifstream file{open_input(argc, argv)};
   std::string string;
   std::unordered_map<uint32_t, uint32_t> map;
   while (std::getline(file, string)) {
@@ -57,5 +54,4 @@ int main(int argc, char *argv[]) {
             << least_frequent[0] * least_frequent[1] * least_frequent[2]
             << std::endl;
 
-  file.close();
 }

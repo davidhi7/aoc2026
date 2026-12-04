@@ -1,7 +1,8 @@
+#include "input.hpp"
+
 #include <cstdint>
 #include <cstdio>
 #include <fstream>
-#include <iostream>
 #include <vector>
 
 using num = int16_t;
@@ -31,12 +32,7 @@ bool is_tree(const std::vector<bool> &trees, Tree candidate, Limits limits) {
 }
 
 int main(int argc, char *argv[]) {
-  if (argc < 2) {
-    std::cerr << "Expected one argument: input file path" << std::endl;
-    exit(1);
-  }
-  std::ifstream file;
-  file.open(argv[1]);
+  std::ifstream file{open_input(argc, argv)};
   std::string line;
 
   std::vector<bool> tree_bitmap;

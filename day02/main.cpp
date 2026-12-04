@@ -1,3 +1,5 @@
+#include "input.hpp"
+
 #include <array>
 #include <cstdint>
 #include <cstdio>
@@ -81,12 +83,7 @@ uint32_t part_two(const std::string_view line) {
 }
 
 int main(int argc, char *argv[]) {
-  if (argc < 2) {
-    std::cerr << "Expected one argument: input file path" << std::endl;
-    exit(1);
-  }
-  std::ifstream file;
-  file.open(argv[1]);
+  std::ifstream file{open_input(argc, argv)};
 
   std::string line;
   std::getline(file, line);
