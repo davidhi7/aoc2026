@@ -16,6 +16,14 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
+    },
+    {
+      "name": "tsan",
+      "inherits": "debug",
+      "binaryDir": "${sourceDir}/build-tsan",
+      "cacheVariables": {
+        "SANITIZERS": "thread,undefined"
+      }
     }
   ],
   "buildPresets": [
@@ -26,6 +34,10 @@
     {
       "name": "release",
       "configurePreset": "release"
+    },
+    {
+      "name": "tsan",
+      "configurePreset": "tsan"
     }
   ]
 }
