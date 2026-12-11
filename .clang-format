@@ -1,0 +1,6 @@
+BasedOnStyle: LLVM
+BinPackParameters: OnePerLine
+AllowAllParametersOfDeclarationOnNextLine: false
+AlignAfterOpenBracket: BlockIndent
+BreakBeforeBinaryOperators: All
+BreakBinaryOperations: RespectPrecedence

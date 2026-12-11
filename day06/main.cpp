@@ -1,8 +1,11 @@
 #include "input.hpp"
+#include "linalg.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cassert>
 #include <charconv>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <format>
@@ -17,93 +20,8 @@
 #include <vector>
 
 using Num = int16_t;
-
-struct Vec2 {
-  constexpr Vec2(Num x, Num y) : x_{x}, y_{y} {}
-
-  constexpr Num x() const { return x_; }
-  constexpr Num y() const { return y_; }
-
-  constexpr Num operator[](size_t index) const {
-    if (index == 0) {
-      return x_;
-    } else if (index == 1) {
-      return y_;
-    } else {
-      std::println("Out of bounds vec read");
-      return 0;
-    }
-  }
-
-  constexpr Vec2 operator+(Vec2 rhs) const {
-    return {static_cast<Num>(x_ + rhs.x_), static_cast<Num>(y_ + rhs.y_)};
-  }
-
-  constexpr Vec2 operator-(Vec2 rhs) const {
-    return {static_cast<Num>(x_ - rhs.x_), static_cast<Num>(y_ - rhs.y_)};
-  }
-
-private:
-  Num x_, y_;
-};
-
-struct Mat2 {
-  constexpr Mat2(Vec2 col0, Vec2 col1) : col0_{col0}, col1_{col1} {}
-
-  constexpr Vec2 col0() const { return col0_; }
-  constexpr Vec2 col1() const { return col1_; }
-
-  // Matrix vector multiplication
-  constexpr Vec2 operator*(Vec2 rhs) const {
-    return {static_cast<Num>(col0_.x() * rhs.x() + col1_.x() * rhs.y()),
-            static_cast<Num>(col0_.y() * rhs.x() + col1_.y() * rhs.y())};
-  }
-
-  // Matrix matrix multiplication
-  constexpr Mat2 operator*(Mat2 rhs) const {
-    return {*this * rhs.col0_, *this * rhs.col1_};
-  }
-
-  // Element-wise integer division
-  constexpr Mat2 operator/(Num s) const {
-    return {{static_cast<Num>(col0_.x() / s), static_cast<Num>(col0_.y() / s)},
-            {static_cast<Num>(col1_.x() / s), static_cast<Num>(col1_.y() / s)}};
-  }
-
-  constexpr bool divisible_by(Num s) const {
-    return col0_.x() % s == 0 && col0_.y() % s == 0 && col1_.x() % s == 0 &&
-           col1_.y() % s == 0;
-  }
-
-  constexpr Num det() const {
-    return static_cast<Num>(col0_.x() * col1_.y() - col1_.x() * col0_.y());
-  }
-
-  // M^-1 = adj(M) / det(M)
-  constexpr Mat2 adj() const {
-    return {{col1_.y(), static_cast<Num>(-col0_.y())},
-            {static_cast<Num>(-col1_.x()), col0_.x()}};
-  }
-
-private:
-  Vec2 col0_, col1_;
-};
-
-template <> struct std::formatter<Vec2> {
-  constexpr auto parse(std::format_parse_context &ctx) { return ctx.begin(); }
-
-  auto format(const Vec2 &v, std::format_context &ctx) const {
-    return std::format_to(ctx.out(), "({}, {})", v.x(), v.y());
-  }
-};
-
-template <> struct std::formatter<Mat2> {
-  constexpr auto parse(std::format_parse_context &ctx) { return ctx.begin(); }
-
-  auto format(const Mat2 &m, std::format_context &ctx) const {
-    return std::format_to(ctx.out(), "[{}, {}]", m.col0(), m.col1());
-  }
-};
+using Vec2 = linalg::Vec2<Num>;
+using Mat2 = linalg::Mat2<Num>;
 
 constexpr Vec2 l1_abs{47, 30};
 constexpr Vec2 l2_abs{29, 59};
@@ -115,8 +33,8 @@ struct Light {
   std::array<Num, 4> adj;
 };
 
-std::unordered_set<Num> bfs_distance(Num start, Num distance,
-                                     std::vector<Light> &lights) {
+std::unordered_set<Num>
+bfs_distance(Num start, Num distance, std::vector<Light> &lights) {
   std::queue<std::pair<Num, Num>> queue{};
   std::unordered_set<Num> visited{};
   std::unordered_set<Num> candidates{};
@@ -169,12 +87,18 @@ Num bfs_find(Num start, Num dest, std::vector<Light> &lights) {
   return -1;
 }
 
-Vec2 get_rel_coords(Num corner_tl, Num corner_tr, Num dest,
-                    std::vector<Light> &lights, Num grid_side_length) {
+Vec2 get_rel_coords(
+    Num corner_tl,
+    Num corner_tr,
+    Num dest,
+    std::vector<Light> &lights,
+    Num grid_side_length
+) {
   auto dest_dist_tl{bfs_find(corner_tl, dest, lights)};
   auto dest_dist_tr{bfs_find(corner_tr, dest, lights)};
-  Num dest_y{static_cast<Num>(
-      (dest_dist_tl + dest_dist_tr - grid_side_length + 1) / 2)};
+  Num dest_y{
+      static_cast<Num>((dest_dist_tl + dest_dist_tr - grid_side_length + 1) / 2)
+  };
   Num dest_x{static_cast<Num>(dest_dist_tl - dest_y)};
 
   return {dest_x, dest_y};
@@ -204,7 +128,7 @@ int main(int argc, char *argv[]) {
            std::from_chars(s.begin(), s.end(), to);
            return to;
          })) {
-      if (lights.size() <= std::max(from, to)) {
+      if (lights.size() <= static_cast<size_t>(std::max(from, to))) {
         lights.resize(std::max(from, to) + 1);
       }
 
@@ -245,17 +169,20 @@ int main(int argc, char *argv[]) {
   Num distance_to_center{static_cast<Num>(grid_side_length - 1)};
 
   std::unordered_set<Num> corner_1_candidates{
-      bfs_distance(corners[0], distance_to_center, lights)};
+      bfs_distance(corners[0], distance_to_center, lights)
+  };
 
   std::unordered_set<Num> corner_2_candidates{
-      bfs_distance(corners[1], distance_to_center, lights)};
+      bfs_distance(corners[1], distance_to_center, lights)
+  };
 
   std::unordered_set<Num> corner_3_candidates{
-      bfs_distance(corners[2], distance_to_center, lights)};
+      bfs_distance(corners[2], distance_to_center, lights)
+  };
 
   for (const auto num : corner_1_candidates) {
-    if (corner_2_candidates.contains(num) &&
-        corner_3_candidates.contains(num)) {
+    if (corner_2_candidates.contains(num)
+        && corner_3_candidates.contains(num)) {
       std::println("{}", num);
       break;
     }
@@ -272,13 +199,17 @@ int main(int argc, char *argv[]) {
   }
 
   auto l1_rel{
-      get_rel_coords(corner_tl, corner_tr, 1, lights, grid_side_length)};
+      get_rel_coords(corner_tl, corner_tr, 1, lights, grid_side_length)
+  };
   auto l2_rel{
-      get_rel_coords(corner_tl, corner_tr, 2, lights, grid_side_length)};
+      get_rel_coords(corner_tl, corner_tr, 2, lights, grid_side_length)
+  };
   auto l3_rel{
-      get_rel_coords(corner_tl, corner_tr, 3, lights, grid_side_length)};
+      get_rel_coords(corner_tl, corner_tr, 3, lights, grid_side_length)
+  };
   auto l2026_rel{
-      get_rel_coords(corner_tl, corner_tr, 2026, lights, grid_side_length)};
+      get_rel_coords(corner_tl, corner_tr, 2026, lights, grid_side_length)
+  };
 
   Mat2 t1{l2_rel - l1_rel, l3_rel - l1_rel};
   Mat2 t2{l2_abs - l1_abs, l3_abs - l1_abs};
