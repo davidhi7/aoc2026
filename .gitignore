@@ -2,3 +2,4 @@ build-debug/
 build-release/
 profile.json.gz
 day*/input.txt
+__pycache__
