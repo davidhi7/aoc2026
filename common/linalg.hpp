@@ -30,9 +30,16 @@ template <std::integral Num> struct Vec2 {
     return {static_cast<Num>(x_ - rhs.x_), static_cast<Num>(y_ - rhs.y_)};
   }
 
+  constexpr Vec2 &operator+=(Vec2 rhs) { return *this = *this + rhs; }
+  constexpr Vec2 &operator-=(Vec2 rhs) { return *this = *this - rhs; }
+  constexpr Vec2 &operator*=(Num rhs) { return *this = *this * rhs; }
+  constexpr Vec2 &operator/=(Num rhs) { return *this = *this / rhs; }
+
   constexpr Vec2 operator*(Num rhs) const {
     return {static_cast<Num>(x_ * rhs), static_cast<Num>(y_ * rhs)};
   }
+
+  friend constexpr Vec2 operator*(Num lhs, Vec2 rhs) { return rhs * lhs; }
 
   constexpr Vec2 operator/(Num rhs) const {
     return {static_cast<Num>(x_ / rhs), static_cast<Num>(y_ / rhs)};
